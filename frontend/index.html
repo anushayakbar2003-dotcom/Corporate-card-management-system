@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zootopia Smart City | Card Management</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+</head>
+<body>
+    <!-- The Background is handled in CSS now -->
+    <div class="app-overlay"></div>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🏙️</div>
+                <div class="logo-text">
+                    <h1>Zootopia</h1>
+                    <span class="subtitle">Smart City Ledger</span>
+                </div>
+            </div>
+            <div class="wallet-section">
+                <div class="wallet-badge" id="walletCard">
+                    <span id="walletAddress" class="wallet-address">Not Connected</span>
+                    <button id="connectWallet" class="connect-btn">
+                        Connect Wallet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Connection Status -->
+        <div id="connectionStatus" class="status-bar">
+            <span class="status-indicator"></span>
+            <span id="statusText">System Disconnected</span>
+        </div>
+
+        <!-- Role-based Dashboard -->
+        <div id="dashboard">
+            <!-- Admin Panel -->
+            <div id="adminPanel" class="dashboard-panel glass-panel">
+                <div class="panel-header">
+                    <h2>Administrative Control</h2>
+                    <p>Police Department & City Governance</p>
+                </div>
+                <div class="card-grid">
+                    <div class="action-card">
+                        <h3>Register Company</h3>
+                        <p>Authorize new business entities.</p>
+                        <div class="input-group">
+                            <input type="text" id="companyAddress" placeholder="Company Wallet Address">
+                        </div>
+                        <button onclick="registerCompany()" class="btn-primary">Authorize Business</button>
+                    </div>
+                    <div class="action-card">
+                        <h3>Settle Transaction</h3>
+                        <p>Clear pending ledger items.</p>
+                        <div class="input-group">
+                            <input type="number" id="settleTxId" placeholder="Transaction ID">
+                        </div>
+                        <button onclick="settleTransaction()" class="btn-primary">Settle</button>
+                    </div>
+                    <div class="action-card">
+                        <h3>Freeze Assets</h3>
+                        <p>Manage card status.</p>
+                        <div class="input-group">
+                            <input type="number" id="freezeCardId" placeholder="Card ID">
+                            <select id="freezeAction">
+                                <option value="true">Freeze</option>
+                                <option value="false">Unfreeze</option>
+                            </select>
+                        </div>
+                        <button onclick="freezeCard()" class="btn-warning">Execute Order</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Company Panel -->
+            <div id="companyPanel" class="dashboard-panel glass-panel">
+                <div class="panel-header">
+                    <h2>Enterprise Operations</h2>
+                    <p>Corporate Management & Issuance</p>
+                </div>
+                <div class="card-grid">
+                    <div class="action-card">
+                        <h3>Issue Employee Card</h3>
+                        <div class="input-group">
+                            <input type="text" id="employeeAddress" placeholder="Employee Wallet">
+                            <input type="number" id="dailyLimit" placeholder="Daily Limit">
+                            <input type="number" id="monthlyLimit" placeholder="Monthly Limit">
+                        </div>
+                        <button onclick="issueCard()" class="btn-primary">Issue Card</button>
+                    </div>
+                    <div class="action-card">
+                        <h3>Liquidity Staking</h3>
+                        <div class="input-group">
+                            <input type="number" id="stakeAmount" placeholder="ETH Amount" step="0.001">
+                        </div>
+                        <button onclick="stakeTokens()" class="btn-primary">Stake Assets</button>
+                    </div>
+                    <div class="action-card info-only">
+                        <h3>Vault Status</h3>
+                        <p>Current staked assets on chain.</p>
+                        <div id="stakeInfo" class="data-display">-- ETH</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Panel -->
+            <div id="employeePanel" class="dashboard-panel glass-panel">
+                <div class="panel-header">
+                    <h2>Officer & Citizen Portal</h2>
+                    <p>Transactional Operations</p>
+                </div>
+                <div class="card-grid">
+                    <div class="action-card full-width">
+                        <h3>Authorize Purchase</h3>
+                        <div class="grid-form">
+                            <input type="number" id="cardId" placeholder="Card ID">
+                            <input type="text" id="merchantAddress" placeholder="Merchant Address">
+                            <input type="number" id="txAmount" placeholder="Amount">
+                            <input type="text" id="txDescription" placeholder="Description/Reference">
+                        </div>
+                        <button onclick="authorizeTransaction()" class="btn-success">Authorize Payment</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards Display -->
+            <div class="section glass-panel">
+                <div class="section-header">
+                    <h2>Digital Identity Cards</h2>
+                </div>
+                <div id="cardsList" class="cards-container">
+                    <div class="empty-state">
+                        <p>No active cards found linked to this account.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Token Info -->
+            <div class="section glass-panel">
+                <div class="section-header">
+                    <h2>Economic Overview</h2>
+                </div>
+                <div id="tokenInfo" class="economy-display">
+                    <div class="stat-box">
+                        <span class="stat-label">Token Balance</span>
+                        <span class="stat-value" id="tokenBalance">0.00</span>
+                        <span class="stat-unit">ZOO</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Statements Issued</span>
+                        <span class="stat-value" id="nftCount">0</span>
+                        <span class="stat-unit">NFTs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="spinner-overlay hidden">
+            <div class="loader"></div>
+            <p>Processing Blockchain Transaction...</p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Zootopia Blockchain Department. Secure City Infrastructure.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
